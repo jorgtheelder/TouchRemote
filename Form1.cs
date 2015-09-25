@@ -197,39 +197,30 @@ namespace TouchRemote
 
       _adjustingForm = true; //prevent us from reacting to our own resizing
 
-      //difference between form and client area
-      int adjW = this.Width - this.ClientRectangle.Width;
-      int adjH = this.Height - this.ClientRectangle.Height;
+      //since we want perfect fit, we start with a button size that fits the client size
+      int bY = (this.ClientRectangle.Height / bc) - SpacerY; //first guess
 
-      //since we want perfect fit, we will always reset the size based on the number of buttons
-      int ch = (this.ClientRectangle.Height / bc) - SpacerY; //first guess
+      //if the number of buttons has changed but was not 0, try to reuse the button height
+      if (_lastButtonCount != 0 && _lastButtonCount != bc)
+        bY = _lastButtonHeight;
+      
+      //make sure that does not leave us will button that are too short
+      if (bY < MINBUTTONHEIGHT) bY = MINBUTTONHEIGHT;
 
-      //if the last button count was 0, both 'last' values are not useful
-      if (_lastButtonCount == 0)
-      {
-        ch = DEFAULTBUTTONHEIGHT;
-        _lastButtonHeight = ch;
-        _lastButtonCount = bc;
-        this.Width = DEFAULTBUTTONWIDTH + adjW;
-      }
+      //get client X size which is also the button width
+      int csX = this.ClientRectangle.Width; //buttons simply match the current width
 
-      //if the number of buttons has changed, try to reuse the button height
-      if(_lastButtonCount != bc) ch = _lastButtonHeight;
+      //make sure it has not been made too narrow
+      if (csX < MINBUTTONWIDTH) csX = MINBUTTONWIDTH;
 
-      if (ch < MINBUTTONHEIGHT) ch = MINBUTTONHEIGHT;
+      //calculate client Y size
+      int csY = bc * (bY + SpacerY);
 
-      //force exact height base new calculated height (ch)
-      this.Height = bc * (ch + SpacerY) + adjH;
-
-      int cw = this.ClientRectangle.Width;
-      if (cw < MINBUTTONWIDTH)
-      {
-        cw = MINBUTTONWIDTH;
-        this.Width = cw + adjW;
-      }
-
+      //resize the form to exactly match buttons
+      this.SetClientSizeCore(this.ClientSize.Width, csY);
+      
       //save to try and reuse if the button count changes
-      _lastButtonHeight = ch;
+      _lastButtonHeight = bY;
       _lastButtonCount = bc;
 
       //Now adjust the buttons to fit the form
@@ -237,9 +228,9 @@ namespace TouchRemote
       foreach (Control o in this.Controls)
         if(o.GetType() == typeof(Button))
         {
-          int newY = i * (ch + SpacerY);
+          int newY = i * (bY + SpacerY);
           o.Location = new Point(0, newY);
-          o.Size = new Size(cw, ch);
+          o.Size = new Size(csX, bY);
           o.TabIndex = i;
           i++;
         }
