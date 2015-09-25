@@ -16,6 +16,7 @@ namespace TouchRemote
 
   public partial class Form1 : Form
   {
+    private const string REGROOT = @"Software\Jorg\TouchRemote";
     private static readonly string _exePath = Environment.GetCommandLineArgs()[0];
     private static readonly string _exeName = Path.GetFileName(_exePath);
     private static readonly string _confPath = Path.Combine
@@ -188,19 +189,20 @@ namespace TouchRemote
       if (_groups == null || _groups.Count < 1) return;
       if (_active == null || _active == "") return;
 
-      int bc = 0;
+      int bc = 0; //button count
       foreach (Control c in this.Controls)
         if (c.GetType() == typeof(Button)) bc++;
 
       if (bc < 1) return;
-      _adjustingForm = true; //prevent us from stepping on our own toes
+
+      _adjustingForm = true; //prevent us from reacting to our own resizing
 
       //difference between form and client area
       int adjW = this.Width - this.ClientRectangle.Width;
       int adjH = this.Height - this.ClientRectangle.Height;
 
       //since we want perfect fit, we will always reset the size based on the number of buttons
-      int ch = this.ClientRectangle.Height / bc + (bc * SpacerY); //first guess
+      int ch = (this.ClientRectangle.Height / bc) - SpacerY; //first guess
 
       //if the last button count was 0, both 'last' values are not useful
       if (_lastButtonCount == 0)
@@ -233,7 +235,7 @@ namespace TouchRemote
       //Now adjust the buttons to fit the form
       int i = 0;
       foreach (Control o in this.Controls)
-        if(o.GetType().ToString() == "System.Windows.Forms.Button")
+        if(o.GetType() == typeof(Button))
         {
           int newY = i * (ch + SpacerY);
           o.Location = new Point(0, newY);
@@ -250,8 +252,6 @@ namespace TouchRemote
 
     private void Form1_Resize(object sender, EventArgs e)
     {
-      if (_adjustingForm) return; //don't react to my own actions
-      if (_buttons == null) return; //don't do anything if settings have not been loaded
       AdjustForm();
     }
 
@@ -332,8 +332,6 @@ namespace TouchRemote
       MessageBox.Show(msg, "TouchRemoteOptions", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
-
-    private const string REGROOT = @"Software\Jorg\TouchRemote";
     private void SaveLocation()
     {
       RegistryKey rk = Registry.CurrentUser.OpenSubKey(REGROOT, true);
