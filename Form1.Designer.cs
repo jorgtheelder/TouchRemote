@@ -34,20 +34,23 @@
       // focusLabel
       // 
       this.focusLabel.AutoSize = true;
-      this.focusLabel.Location = new System.Drawing.Point(3, 9);
+      this.focusLabel.Location = new System.Drawing.Point(5, 13);
+      this.focusLabel.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
       this.focusLabel.Name = "focusLabel";
-      this.focusLabel.Size = new System.Drawing.Size(48, 20);
+      this.focusLabel.Size = new System.Drawing.Size(70, 29);
       this.focusLabel.TabIndex = 1;
       this.focusLabel.Text = "focus";
       // 
       // Form1
       // 
-      this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+      this.AutoScaleDimensions = new System.Drawing.SizeF(14F, 29F);
       this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-      this.ClientSize = new System.Drawing.Size(78, 71);
+      this.ClientSize = new System.Drawing.Size(121, 103);
       this.ControlBox = false;
       this.Controls.Add(this.focusLabel);
+      this.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
       this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.SizableToolWindow;
+      this.Margin = new System.Windows.Forms.Padding(5, 4, 5, 4);
       this.MaximizeBox = false;
       this.MinimizeBox = false;
       this.Name = "Form1";

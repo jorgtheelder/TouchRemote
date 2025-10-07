@@ -35,11 +35,11 @@ namespace TouchRemote
       activeCB.SelectedItem = _active;
 
       //attempt to fit to content
-      int fudge = returnButton.Left;
-      int padX = Width - ClientRectangle.Width;
-      int padY = Height - ClientRectangle.Height;
-      Width = padX + 2*fudge + returnButton.Width;
-      Height = padY + fudge + returnButton.Top + returnButton.Height;
+      //int fudge = returnButton.Left;
+      //int padX = Width - ClientRectangle.Width;
+      //int padY = Height - ClientRectangle.Height;
+      //Width = padX + 2*fudge + returnButton.Width;
+      //Height = padY + fudge + returnButton.Top + returnButton.Height;
 
       ready = true;
     }

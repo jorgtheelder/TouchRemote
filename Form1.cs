@@ -28,6 +28,7 @@ namespace TouchRemote
     private static Dictionary<string, TouchButton> _buttons;
     private static List<string> _groups;
     private static string _active;
+    private static string _default; //used to reset size on exit
 
     private bool _adjustingForm = false;
     private int _lastButtonHeight = 0;
@@ -266,7 +267,7 @@ namespace TouchRemote
     {
       if (!OptionsFile.Exists) return;
 
-      string newActive = "";
+      //string newActive = "";
 
       StreamReader sr = null;
       try
@@ -283,9 +284,12 @@ namespace TouchRemote
             case "button":
               TouchButton tb = new TouchButton(parts[1]);
               if (tb.Name != "") AddButton(tb);
+              //first button found it made active if no other active is found
+              if (_default == "") _default = tb.Name;
               break;
             case "active":
-              newActive = parts[1];
+              _default = parts[1];
+              //newActive = parts[1];
               break;
             default:
               break;
@@ -296,7 +300,7 @@ namespace TouchRemote
       finally { if (sr != null) sr.Close(); }
 
       UpdateGroups();
-      ActivateGroup(newActive);
+      ActivateGroup(_default);
     }
 
     public void LoadDefaults()
@@ -354,6 +358,9 @@ namespace TouchRemote
 
     private void Form1_FormClosing(object sender, FormClosingEventArgs e)
     {
+      ActivateGroup(_default); //reactivate the default group so save locaton will be for the correct button size.
+      AdjustForm();
+      ResetButtons();
       SaveLocation();
     }
 

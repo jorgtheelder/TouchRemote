@@ -35,9 +35,10 @@
       // 
       // exitButton
       // 
-      this.exitButton.Location = new System.Drawing.Point(12, 54);
+      this.exitButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 22F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+      this.exitButton.Location = new System.Drawing.Point(14, 86);
       this.exitButton.Name = "exitButton";
-      this.exitButton.Size = new System.Drawing.Size(128, 36);
+      this.exitButton.Size = new System.Drawing.Size(246, 128);
       this.exitButton.TabIndex = 0;
       this.exitButton.Text = "Exit";
       this.exitButton.UseVisualStyleBackColor = true;
@@ -46,18 +47,20 @@
       // activeCB
       // 
       this.activeCB.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+      this.activeCB.Font = new System.Drawing.Font("Microsoft Sans Serif", 22F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
       this.activeCB.FormattingEnabled = true;
       this.activeCB.Location = new System.Drawing.Point(14, 12);
       this.activeCB.Name = "activeCB";
-      this.activeCB.Size = new System.Drawing.Size(124, 28);
+      this.activeCB.Size = new System.Drawing.Size(246, 60);
       this.activeCB.TabIndex = 1;
       this.activeCB.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
       // 
       // returnButton
       // 
-      this.returnButton.Location = new System.Drawing.Point(12, 102);
+      this.returnButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 22F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+      this.returnButton.Location = new System.Drawing.Point(14, 227);
       this.returnButton.Name = "returnButton";
-      this.returnButton.Size = new System.Drawing.Size(128, 36);
+      this.returnButton.Size = new System.Drawing.Size(246, 128);
       this.returnButton.TabIndex = 0;
       this.returnButton.Text = "Return";
       this.returnButton.UseVisualStyleBackColor = true;
@@ -67,7 +70,7 @@
       // 
       this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
       this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-      this.ClientSize = new System.Drawing.Size(152, 151);
+      this.ClientSize = new System.Drawing.Size(285, 405);
       this.ControlBox = false;
       this.Controls.Add(this.activeCB);
       this.Controls.Add(this.returnButton);
