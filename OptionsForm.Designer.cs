@@ -35,10 +35,11 @@
       // 
       // exitButton
       // 
-      this.exitButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 22F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-      this.exitButton.Location = new System.Drawing.Point(14, 86);
+      this.exitButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+      this.exitButton.Location = new System.Drawing.Point(6, 93);
+      this.exitButton.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
       this.exitButton.Name = "exitButton";
-      this.exitButton.Size = new System.Drawing.Size(246, 128);
+      this.exitButton.Size = new System.Drawing.Size(108, 48);
       this.exitButton.TabIndex = 0;
       this.exitButton.Text = "Exit";
       this.exitButton.UseVisualStyleBackColor = true;
@@ -47,20 +48,23 @@
       // activeCB
       // 
       this.activeCB.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-      this.activeCB.Font = new System.Drawing.Font("Microsoft Sans Serif", 22F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+      this.activeCB.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
       this.activeCB.FormattingEnabled = true;
-      this.activeCB.Location = new System.Drawing.Point(14, 12);
+      this.activeCB.Location = new System.Drawing.Point(6, 6);
+      this.activeCB.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
       this.activeCB.Name = "activeCB";
-      this.activeCB.Size = new System.Drawing.Size(246, 60);
+      this.activeCB.Size = new System.Drawing.Size(108, 37);
       this.activeCB.TabIndex = 1;
       this.activeCB.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
       // 
       // returnButton
       // 
-      this.returnButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 22F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-      this.returnButton.Location = new System.Drawing.Point(14, 227);
+      this.returnButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+      this.returnButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+      this.returnButton.Location = new System.Drawing.Point(6, 41);
+      this.returnButton.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
       this.returnButton.Name = "returnButton";
-      this.returnButton.Size = new System.Drawing.Size(246, 128);
+      this.returnButton.Size = new System.Drawing.Size(108, 48);
       this.returnButton.TabIndex = 0;
       this.returnButton.Text = "Return";
       this.returnButton.UseVisualStyleBackColor = true;
@@ -68,14 +72,17 @@
       // 
       // OptionsForm
       // 
-      this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
-      this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-      this.ClientSize = new System.Drawing.Size(285, 405);
+      this.AcceptButton = this.returnButton;
+      this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+      this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+      this.CancelButton = this.returnButton;
+      this.ClientSize = new System.Drawing.Size(124, 175);
       this.ControlBox = false;
       this.Controls.Add(this.activeCB);
       this.Controls.Add(this.returnButton);
       this.Controls.Add(this.exitButton);
       this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+      this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
       this.MaximizeBox = false;
       this.MinimizeBox = false;
       this.Name = "OptionsForm";

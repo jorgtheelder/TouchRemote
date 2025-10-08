@@ -1,14 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 
 namespace TouchRemote
 {
-  
+
   public partial class OptionsForm : Form
   {
     private bool ready = false;
@@ -17,14 +13,22 @@ namespace TouchRemote
     private string _active;
 
     public OptionActions Action { get { return _action; } }
-    public string ActiveGroup {  get { return _active; } }
+    public string ActiveGroup { get { return _active; } }
 
     public OptionsForm(List<string> Groups, string ActiveGroup)
     {
+      this.AutoScaleMode = AutoScaleMode.None;
       _action = OptionActions.Nothing;
       _groups = Groups;
       _active = ActiveGroup;
       InitializeComponent();
+      this.Shown += OptionsForm_Shown;
+    }
+
+    private void OptionsForm_Shown(object sender, EventArgs e)
+    {
+      this.BringToFront();
+      this.Activate();
     }
 
     private void OptionsForm_Load(object sender, EventArgs e)
@@ -42,6 +46,9 @@ namespace TouchRemote
       //Height = padY + fudge + returnButton.Top + returnButton.Height;
 
       ready = true;
+
+      // Set focus to the Exit button
+      exitButton.Focus();
     }
 
     private void exitButton_Click(object sender, EventArgs e)

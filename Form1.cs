@@ -1,13 +1,8 @@
 ﻿using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace TouchRemote
@@ -20,7 +15,7 @@ namespace TouchRemote
     private static readonly string _exePath = Environment.GetCommandLineArgs()[0];
     private static readonly string _exeName = Path.GetFileName(_exePath);
     private static readonly string _confPath = Path.Combine
-      (Path.GetDirectoryName(_exePath), 
+      (Path.GetDirectoryName(_exePath),
       Path.GetFileNameWithoutExtension(_exeName) + ".conf"
     );
 
@@ -44,9 +39,16 @@ namespace TouchRemote
     const int WM_NCRBUTTONDOWN = 0xA4;
     const int WS_EX_NOACTIVATE = 0x08000000;
 
+    private bool _optionsWindowOpen = false;
+    private Timer _topMostTimer;
+
     public Form1()
     {
-      InitializeComponent();      
+      InitializeComponent();
+      _topMostTimer = new Timer();
+      _topMostTimer.Interval = 1000; // check every second
+      _topMostTimer.Tick += TopMostTimer_Tick;
+      _topMostTimer.Start();
     }
 
     private void Form1_Load(object sender, EventArgs e)
@@ -91,6 +93,8 @@ namespace TouchRemote
 
     protected void ResetButtons()
     {
+      this.SuspendLayout();
+
       List<string> toRemove = new List<string>();
 
       foreach (Control o in this.Controls)
@@ -105,17 +109,19 @@ namespace TouchRemote
       }
 
       foreach (TouchButton tb in _buttons.Values)
-        if(tb.Group == _active)
+        if (tb.Group == _active)
           AddButtonToForm(tb);
 
       AdjustForm();
+
+      this.ResumeLayout();
     }
 
     protected override void WndProc(ref Message m)
     {
       if (m.Msg == WM_NCRBUTTONDOWN)
         titleBar_rightButtonDown();
-      else     
+      else
         base.WndProc(ref m);
     }
 
@@ -136,12 +142,14 @@ namespace TouchRemote
 
     private void titleBar_rightButtonDown()
     {
+      _optionsWindowOpen = true;
       this.TopMost = false;
       OptionsForm of = new OptionsForm(_groups, _active);
       of.Location = this.Location;
       of.Refresh();
       of.ShowDialog(this);
       OptionActions oa = of.Action;
+      _optionsWindowOpen = false;
       this.TopMost = true;
 
       if (oa == OptionActions.Exit) this.Close();
@@ -204,7 +212,7 @@ namespace TouchRemote
       //if the number of buttons has changed but was not 0, try to reuse the button height
       if (_lastButtonCount != 0 && _lastButtonCount != bc)
         bY = _lastButtonHeight;
-      
+
       //make sure that does not leave us will button that are too short
       if (bY < MINBUTTONHEIGHT) bY = MINBUTTONHEIGHT;
 
@@ -219,7 +227,7 @@ namespace TouchRemote
 
       //resize the form to exactly match buttons
       this.SetClientSizeCore(this.ClientSize.Width, csY);
-      
+
       //save to try and reuse if the button count changes
       _lastButtonHeight = bY;
       _lastButtonCount = bc;
@@ -227,7 +235,7 @@ namespace TouchRemote
       //Now adjust the buttons to fit the form
       int i = 0;
       foreach (Control o in this.Controls)
-        if(o.GetType() == typeof(Button))
+        if (o.GetType() == typeof(Button))
         {
           int newY = i * (bY + SpacerY);
           o.Location = new Point(0, newY);
@@ -249,18 +257,18 @@ namespace TouchRemote
 
     public void SaveButtons(FileInfo OptionsFile)
     {
-      StreamWriter sw = null;
       try
       {
-        sw = new StreamWriter(OptionsFile.OpenWrite());
-        sw.WriteLine(@"#SendKeys info: https://msdn.microsoft.com/en-US/library/system.windows.forms.sendkeys.send(v=vs.110).aspx");
-        sw.WriteLine(@"#Example Special Keys: {UP} {DOWN} {LEFT} {Right} {DEL} {BS} {TAB}");
-        sw.WriteLine("active=" + _active);
-        foreach (TouchButton b in _buttons.Values)
-          sw.WriteLine("button={0}|{1}|{2}", b.Group, b.Name, b.Keys);
+        using (var sw = new StreamWriter(OptionsFile.OpenWrite()))
+        {
+          sw.WriteLine(@"#SendKeys info: https://msdn.microsoft.com/en-US/library/system.windows.forms.sendkeys.send(v=vs.110).aspx");
+          sw.WriteLine(@"#Example Special Keys: {UP} {DOWN} {LEFT} {Right} {DEL} {BS} {TAB}");
+          sw.WriteLine("active=" + _active);
+          foreach (TouchButton b in _buttons.Values)
+            sw.WriteLine("button={0}|{1}|{2}", b.Group, b.Name, b.Keys);
+        }
       }
       catch (SystemException se) { ShowError(se); }
-      finally { if (sw != null) sw.Close(); }
     }
 
     public void LoadButtons(FileInfo OptionsFile)
@@ -329,13 +337,15 @@ namespace TouchRemote
 
     private void SaveLocation()
     {
-      RegistryKey rk = Registry.CurrentUser.OpenSubKey(REGROOT, true);
-      if (rk == null) rk = Registry.CurrentUser.CreateSubKey(REGROOT, RegistryKeyPermissionCheck.ReadWriteSubTree);
-      if (rk == null) return;
-      rk.SetValue("Left", this.Left, RegistryValueKind.DWord);
-      rk.SetValue("Top", this.Top, RegistryValueKind.DWord);
-      rk.SetValue("Width", this.Width, RegistryValueKind.DWord);
-      rk.SetValue("Height", this.Height, RegistryValueKind.DWord);
+      using (var rk = Registry.CurrentUser.OpenSubKey(REGROOT, true) ??
+                   Registry.CurrentUser.CreateSubKey(REGROOT, RegistryKeyPermissionCheck.ReadWriteSubTree))
+      {
+        if (rk == null) return;
+        rk.SetValue("Left", this.Left, RegistryValueKind.DWord);
+        rk.SetValue("Top", this.Top, RegistryValueKind.DWord);
+        rk.SetValue("Width", this.Width, RegistryValueKind.DWord);
+        rk.SetValue("Height", this.Height, RegistryValueKind.DWord);
+      }
     }
 
     private void LoadLocation()
@@ -362,6 +372,14 @@ namespace TouchRemote
       AdjustForm();
       ResetButtons();
       SaveLocation();
+    }
+
+    private void TopMostTimer_Tick(object sender, EventArgs e)
+    {
+      if (!_optionsWindowOpen && !this.TopMost)
+      {
+        this.TopMost = true;
+      }
     }
 
     public class TouchButton
@@ -394,7 +412,6 @@ namespace TouchRemote
       }
     }
 
-    
+
   }
 }
-  
